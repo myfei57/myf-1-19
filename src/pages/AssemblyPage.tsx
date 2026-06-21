@@ -32,6 +32,7 @@ import { DraggablePart } from '../components/DraggablePart';
 import { PartCard } from '../components/PartCard';
 import { StatBar } from '../components/StatBar';
 import { Modal } from '../components/Modal';
+import { AssemblyChecklist } from '../components/AssemblyChecklist';
 import { useGameStore } from '../store/useGameStore';
 import { PART_TYPE_NAMES } from '../data/defaultConfig';
 import { generateId } from '../utils/helpers';
@@ -44,6 +45,7 @@ export function AssemblyPage() {
   const [filterType, setFilterType] = useState<PartType | 'all'>('all');
   const [showSavePlan, setShowSavePlan] = useState(false);
   const [planName, setPlanName] = useState('');
+  const [showChecklist, setShowChecklist] = useState(false);
   const [showAssembleConfirm, setShowAssembleConfirm] = useState(false);
   const [robotName, setRobotName] = useState('');
 
@@ -136,6 +138,11 @@ export function AssemblyPage() {
     setShowSavePlan(false);
   };
 
+  const handleChecklistConfirm = () => {
+    setShowChecklist(false);
+    setShowAssembleConfirm(true);
+  };
+
   const handleAssemble = () => {
     if (!canAssemble || !robotName.trim()) return;
 
@@ -180,9 +187,9 @@ export function AssemblyPage() {
             保存方案
           </button>
           <button
-            onClick={() => setShowAssembleConfirm(true)}
+            onClick={() => setShowChecklist(true)}
             className="btn btn-primary"
-            disabled={!canAssemble}
+            disabled={!Object.values(selectedParts).some(Boolean)}
           >
             <Bot className="w-4 h-4 mr-2" />
             组装机器人
@@ -440,6 +447,22 @@ export function AssemblyPage() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        isOpen={showChecklist}
+        onClose={() => setShowChecklist(false)}
+        title="装配风险检查"
+        size="lg"
+      >
+        <AssemblyChecklist
+          selectedParts={selectedParts}
+          stats={stats}
+          config={config}
+          onConfirm={handleChecklistConfirm}
+          onCancel={() => setShowChecklist(false)}
+          robotName={robotName}
+        />
       </Modal>
 
       <Modal
